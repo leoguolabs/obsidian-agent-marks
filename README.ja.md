@@ -1,5 +1,7 @@
 # Agent Marks
 
+[インストール](https://community.obsidian.md/plugins/agent-marks) · [English walkthrough](README.md#walkthrough) · [The Last Hour at the Library](examples/The%20Last%20Hour%20at%20the%20Library.md)
+
 Obsidian の複数のノートから質問や修正依頼を集め、引用、保管庫からの相対パス、行と列、コメントをまとめてコピーできます。
 
 1. デスクトップ版 Obsidian 1.8.7 以降が必要です。[リリース](https://github.com/leoguolabs/obsidian-agent-marks/releases/latest)の ZIP 内の agent-marks フォルダーを保管庫の .obsidian/plugins/ に展開し、プラグインを有効にします。

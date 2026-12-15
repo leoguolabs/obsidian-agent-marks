@@ -1,5 +1,7 @@
 # Agent Marks
 
+[社区安装](https://community.obsidian.md/plugins/agent-marks) · [English walkthrough](README.md#walkthrough) · [The Last Hour at the Library](examples/The%20Last%20Hour%20at%20the%20Library.md)
+
 在 Obsidian 桌面版中跨笔记收集问题和修改意见，一次复制给 AI Agent。插件不联网，也不会改写笔记。
 
 1. 在 Markdown 阅读或编辑视图中用鼠标选中文字，点击浮动的「标记」。两种视图都能使用“标记选中文字”命令，编辑模式还可通过右键菜单添加标记。

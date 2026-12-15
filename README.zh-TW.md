@@ -1,5 +1,7 @@
 # Agent Marks
 
+[社群安裝](https://community.obsidian.md/plugins/agent-marks) · [English walkthrough](README.md#walkthrough) · [The Last Hour at the Library](examples/The%20Last%20Hour%20at%20the%20Library.md)
+
 在 Obsidian 桌面版中跨筆記收集問題與修改建議。外掛會將原文、相對路徑、行列位置與註解一起複製到剪貼簿。
 
 1. 使用 Obsidian 桌面版 1.8.7 以上版本。[下載發布檔](https://github.com/leoguolabs/obsidian-agent-marks/releases/latest)，將 ZIP 內的 agent-marks 資料夾解壓縮到儲存庫的 .obsidian/plugins/，再啟用外掛。

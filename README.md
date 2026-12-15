@@ -4,34 +4,67 @@ Collect questions and editing requests while reading Markdown notes in Obsidian.
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Download](https://github.com/leoguolabs/obsidian-agent-marks/releases/latest)
 
-![A selected passage, source position and question in the Add mark dialog](images/mark.png)
+[Add to Obsidian](https://community.obsidian.md/plugins/agent-marks) · [Try the complete sample essay](examples/The%20Last%20Hour%20at%20the%20Library.md)
+
+## Walkthrough
+
+The screenshots follow a fictional essay, *The Last Hour at the Library*. A library that used to close at six now stays open until nine on Thursdays. Two sentences in the draft deserve a closer look.
+
+### 1. Select a passage
+
+In Reading view, drag over “The extra hour changed everything.” Click **Mark** beside the selection. In the editor, you can also use the context menu or assign a hotkey to **Agent Marks: Mark selection**.
+
+![Reading view with the first sentence selected and the floating Mark button](images/01-select.png)
+
+### 2. Ask for a specific revision
+
+The library gained three evening hours. Ask for a concrete example instead of a sweeping claim. The dialog shows the original sentence and its exact location on line 7. Click **Save** to keep reading.
+
+![Add mark dialog showing the original sentence, source path and revision request](images/02-comment.png)
+
+### 3. Mark another claim
+
+Select “The evening shift costs the library nothing.” The **Marks · 1** indicator shows that the first request is still in the list. You can also switch notes and keep collecting marks.
+
+![A second passage selected with the first mark saved in the status bar](images/03-next.png)
+
+### 4. Add a question
+
+The next paragraph describes a reading group that now pays to meet elsewhere. Ask who bears the cost. Choose **Save** to review both requests, or **Save and copy all** to copy immediately (Cmd/Ctrl + Enter).
+
+![A question about the cost of opening late attached to line 11](images/04-second.png)
+
+### 5. Review the list
+
+Click **Marks · 2** in the status bar. Check the excerpts and file paths. Use **Edit** to refine a request or **Remove** to leave it out.
+
+![The two saved comments with independent Edit and Remove controls](images/05-review.png)
+
+### 6. Copy both requests
+
+Click **Copy all**. A notification confirms that two marks reached the clipboard. Copying keeps the list intact.
+
+![Clipboard confirmation above the two saved marks](images/06-copy.png)
+
+### 7. Paste the prompt
+
+The screenshot shows the clipboard contents pasted into a blank Obsidian note so you can inspect them locally. To ask your AI assistant, paste the same text into its input. For edits, give your assistant access to the vault folder and confirm the intended files before applying changes.
+
+![The pasted prompt with both source locations, Markdown excerpts and comments](images/07-paste.png)
 
 ## Install
 
 Requires Obsidian desktop 1.8.7 or later. Tested on macOS with Obsidian 1.13.7 and 1.15.1. Mobile is unsupported.
 
+Open [Agent Marks in the community directory](https://community.obsidian.md/plugins/agent-marks), choose **Add to Obsidian**, then install and enable the plugin in your vault.
+
+### Manual installation
+
 1. Download the plugin ZIP from [Releases](https://github.com/leoguolabs/obsidian-agent-marks/releases/latest), not the GitHub source archive.
 2. Extract the `agent-marks` folder into your vault's `.obsidian/plugins/` folder. When updating, replace only `main.js`, `manifest.json` and `styles.css`. Keep your existing `data.json`.
 3. Open **Settings → Community plugins**, refresh the list and enable **Agent Marks**. For updates, turn it off and back on.
 
-## Review a note
-
-1. Drag over text in Reading view or the editor, then click **Mark**. You can also assign a hotkey to **Agent Marks: Mark selection**.
-2. Type a question or requested change. Choose **Save** to collect more passages across notes.
-3. Choose **Save and copy all** or press **Cmd/Ctrl + Enter**. Paste into your AI tool. For file edits, open the vault folder in that tool first.
-4. Click **Marks** in the status bar to edit, remove, copy or clear entries. Copying keeps the list.
-
-For example, selecting a word in a draft produces an entry like this:
-
-```markdown
-### 1. Notes/Draft.md · L7:C1–L7:C7
-
-Excerpt
-> Faster
-
-Comment
-How much faster? Cite the measurement.
-```
+## Source locations
 
 Positions use one-based lines and UTF-16 columns with an exclusive end. Reading selections can span paragraphs, formatted text, links and tables. When the exact source is ambiguous, the prompt identifies a rendered selection with a paragraph range when available. Marks are snapshots. Check them after editing or deleting notes. Renames made while the plugin is running update stored paths.
 
