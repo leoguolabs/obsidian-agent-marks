@@ -1,0 +1,14 @@
+{
+  "name": "obsidian-agent-marks",
+  "private": true,
+  "scripts": {
+    "test:e2e": "node obsidian.e2e.mjs",
+    "test": "node --test checks.test.mjs",
+    "package": "node package.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2"
+  },
+  "version": "1.2.0",
+  "license": "MIT"
+}
