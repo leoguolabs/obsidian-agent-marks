@@ -37,7 +37,7 @@ Positions use one-based lines and UTF-16 columns with an exclusive end. Reading 
 
 ## Languages and privacy
 
-In **Settings → Agent Marks**, choose English, Simplified Chinese, Traditional Chinese or Japanese. The interface follows Obsidian by default and falls back to English. Existing Chinese-only data keeps its original language. Set the clipboard language separately to change instructions and labels without translating excerpts or comments. You can also hide the floating button.
+In **Settings → Agent Marks**, choose English, Simplified Chinese, Traditional Chinese or Japanese. The interface follows Obsidian by default and falls back to English. Upgrading with saved marks does not override the app language. If 1.2.0 saved Chinese as a preference, choose **Follow Obsidian** to reset it. Set the clipboard language separately to change instructions and labels without translating excerpts or comments. You can also hide the floating button.
 
 The plugin makes no network requests, needs no API key and never writes to your notes. By default it stores paths, excerpts and comments in plain text in `.obsidian/plugins/agent-marks/data.json`. Exclude this file from Git and sync if needed. To keep new marks in memory only, clear the list and turn off **Keep marks between sessions**. In this mode disabling the plugin or closing the vault discards marks. Settings are still saved. Clearing the list does not erase clipboard history, backups or externally pasted content. Review text before sharing it.
 

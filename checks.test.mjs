@@ -42,8 +42,14 @@ test("copy localizes old reading marks without changing excerpts or comments", (
   assert(formatMarks([mark], messages.ja).includes("該当段落"));
 });
 
-test("fresh installs follow the app, old lists retain Chinese", async () => {
-  for (const [data, expected] of [[null, "en"], [{marks:[]}, "zh-CN"]]) {
+test("fresh installs and legacy marks follow Obsidian unless a preference was saved", async () => {
+  for (const [data, expected] of [
+    [null, "en"],
+    [{marks:[]}, "en"],
+    [{marks:[{comment:"旧批注"}]}, "en"],
+    [{marks:[], settings:{language:"zh-CN"}}, "zh-CN"],
+    [{marks:[], settings:{language:"ja"}}, "ja"]
+  ]) {
     const plugin = new context.module.exports();
     plugin.loadData = async () => data;
     const stop = new Error("settings initialized");

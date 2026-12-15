@@ -1,7 +1,7 @@
 {
   "id": "agent-marks",
   "name": "Agent Marks",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minAppVersion": "1.8.7",
   "description": "Annotate selections across notes and copy excerpts, file paths, line numbers and comments for an AI agent.",
   "author": "LeoGuoLabs",

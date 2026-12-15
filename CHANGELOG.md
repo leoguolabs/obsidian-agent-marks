@@ -1,3 +1,7 @@
+# 1.2.1
+
+Follow Obsidian’s interface language when upgrading from an older version with saved marks. Existing comments and explicit language preferences are preserved. If 1.2.0 already saved Chinese, select **跟随 Obsidian** under **设置 → Agent Marks → 界面语言**.
+
 # 1.2.0
 
 First public release of Agent Marks for Obsidian desktop.

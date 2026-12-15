@@ -20,7 +20,9 @@ try {
   if (!existing) {
     await mkdir(directory, {recursive: true});
     // Exercise migration from the Chinese-only format without using personal notes.
-    await writeFile(join(directory, "data.json"), JSON.stringify({ marks: [] }));
+    await writeFile(join(directory, "data.json"), JSON.stringify({
+      marks: [{path: notes[0], scope: "L3–L3 所在段落", text: "相同的句子", comment: "旧批注"}]
+    }));
     await writeFile(join(vault, ".obsidian/community-plugins.json"), JSON.stringify([id]));
   }
   for (const name of ["manifest.json", "main.js", "styles.css"]) {
@@ -56,14 +58,31 @@ try {
     await page.evaluate(() => app.setting.close());
   }
   await page.bringToFront();
-  await page.evaluate(async ({id, vault}) => {
+  await page.evaluate(async ({id, vault, existing}) => {
     if (app.vault.adapter.getBasePath() !== vault) throw Error("Wrong vault");
     await app.plugins.loadManifests();
     if (!app.plugins.getPlugin(id)) await app.plugins.enablePlugin(id);
-    if (app.plugins.getPlugin(id).marks.length) throw Error("Test requires an empty marks list");
+    if (app.plugins.getPlugin(id).marks.length && existing) throw Error("Test requires an empty marks list");
     window.testLeaf = app.workspace.getLeaf("tab");
-  }, {id, vault});
+  }, {id, vault, existing});
   const press = name => page.getByRole("button", {name, exact:true}).click();
+  if (!existing) {
+    await page.getByText("Marks · 1", {exact:true}).click();
+    await page.getByText("旧批注", {exact:true}).waitFor();
+    await press("Copy all");
+    const legacy = execFileSync("/usr/bin/pbpaste", {encoding:"utf8"});
+    assert(legacy.includes("paragraph (rendered selection)") && legacy.includes("Comment\n旧批注"));
+    await press("Clear");
+    await press("Confirm clear all");
+    console.log("PASS English default with old Chinese data and localized clipboard");
+  }
+  await page.evaluate(id => { window.testLanguage = app.plugins.getPlugin(id).settings.language; }, id);
+  // Run the remaining selection fixtures with explicit Simplified Chinese labels.
+  await page.evaluate(id => {
+    const plugin = app.plugins.getPlugin(id);
+    plugin.settings.language = "zh-CN";
+    plugin.updateLanguage();
+  }, id);
   async function openNote(file, mode) {
     await page.evaluate(async ({ file, mode }) => {
       await testLeaf.setViewState({type:"markdown", active:true, state:{file, mode, source:false}});
@@ -283,6 +302,11 @@ try {
     if (!window.testLeaf) return;
     testLeaf.detach();
     const plugin = app.plugins.getPlugin(id);
+    if (plugin && window.testLanguage && plugin.settings.language !== window.testLanguage) {
+      plugin.settings.language = window.testLanguage;
+      plugin.changed();
+      await plugin.pending;
+    }
     if (plugin?.marks.some(m => m.path.startsWith(folder + "/"))) {
       plugin.marks = plugin.marks.filter(m => !m.path.startsWith(folder + "/"));
       plugin.changed();

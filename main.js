@@ -348,7 +348,7 @@ module.exports = class AgentMarks extends Plugin {
     const data = await this.loadData();
     this.marks = data?.marks ?? [];
     this.settings = {
-      language: data?.marks ? "zh-CN" : "auto",
+      language: "auto",
       output: "auto", floating: true, remember: true,
       ...data?.settings
     };
