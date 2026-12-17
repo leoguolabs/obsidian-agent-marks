@@ -1,3 +1,7 @@
+# 1.3.0
+
+Choose **Copy once** in Add mark to copy just the current passage, location and optional question without saving it to Review marks. Available in all four interface languages.
+
 # 1.2.1
 
 Follow Obsidian’s interface language when upgrading from an older version with saved marks. Existing comments and explicit language preferences are preserved. If 1.2.0 already saved Chinese, select **跟随 Obsidian** under **设置 → Agent Marks → 界面语言**.

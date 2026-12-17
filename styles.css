@@ -29,3 +29,19 @@ textarea.am-input { width: 100%; resize: vertical; min-height: 80px; padding: 10
 .am-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 .am-list { max-height: 55vh; overflow: auto; }
 .am-row { padding: 14px 4px; border-bottom: 1px solid var(--background-modifier-border); }
+
+/* In the annotation dialog, Save immediately precedes Save and copy all. */
+.am-input + .am-actions > button:has(+ button.mod-cta) {
+  background-color: #18764f;
+  color: #fff;
+}
+.am-input + .am-actions > button:has(+ button.mod-cta):hover {
+  background-color: #125e3f;
+}
+.theme-dark .am-input + .am-actions > button:has(+ button.mod-cta) {
+  background-color: #66d5a1;
+  color: #102c21;
+}
+.theme-dark .am-input + .am-actions > button:has(+ button.mod-cta):hover {
+  background-color: #85e5b7;
+}

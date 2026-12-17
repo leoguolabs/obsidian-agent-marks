@@ -194,6 +194,11 @@ try {
   await selectReading(entity, entity);
   assert.equal(await page.locator(".am-quote").textContent(), "甲 & 乙");
   assert((await page.locator(".am-location").innerText()).includes("L13–L13 所在段落"));
+  await press("临时复制");
+  const plain = execFileSync("/usr/bin/pbpaste", {encoding:"utf8"});
+  assert.equal(plain, notes[0] + " · L13–L13 所在段落（阅读选文）\n\n原文\n> 甲 & 乙");
+  await page.getByText("AI 标记 · 0", {exact:true}).waitFor();
+  await selectReading(entity, entity);
   await input.fill("请解释这段");
   await press("保存并复制全部");
   const fallback = execFileSync("/usr/bin/pbpaste", {encoding:"utf8"});
@@ -206,6 +211,17 @@ try {
   await dragText(".markdown-preview-view p", "相同的句子");
   await input.fill("为什么重复？");
   await press("保存");
+  await page.evaluate(id => app.plugins.getPlugin(id).pending, id);
+  const savedData = await readFile(join(directory, "data.json"), "utf8");
+  await selectReading(paragraphs.nth(0), paragraphs.nth(1));
+  await input.fill("请比较这两段。");
+  await press("临时复制");
+  const once = execFileSync("/usr/bin/pbpaste", {encoding:"utf8"});
+  assert.equal(once, notes[0] + " · L3:C1–L5:C10\n\n原文\n> 相同的句子\n> \n> 第二处：相同的句子\n\n批注\n请比较这两段。");
+  await page.getByText("AI 标记 · 1", {exact:true}).waitFor();
+  await page.evaluate(id => app.plugins.getPlugin(id).pending, id);
+  assert.equal(await readFile(join(directory, "data.json"), "utf8"), savedData);
+  console.log("PASS 临时复制跨段选文、空批注、已保存标记及磁盘数据不变");
   await openNote(notes[1], "source");
   await dragText(".cm-line", "测试第二份文件");
   await input.fill("请精简这句话");
@@ -214,6 +230,7 @@ try {
   assert(copied.includes(notes[0] + " · L5:C5–L5:C10\n\n原文\n> 相同的句子\n\n批注\n为什么重复？"));
   assert(copied.includes(notes[1] + " · L3:C1–L3:C8\n\n原文\n> 测试第二份文件\n\n批注\n请精简这句话"));
   assert(!copied.includes(vault));
+  assert(!copied.includes("请比较这两段。"));
   console.log("PASS 阅读模式重复句定位、编辑模式、跨文件汇总和 macOS 剪贴板");
   await page.evaluate(async id => {
     await app.plugins.getPlugin(id).pending;
@@ -272,6 +289,17 @@ try {
     await settings.locator(".vertical-tab-content .checkbox-container:visible").last().click();
     await page.evaluate(() => app.setting.close());
     await page.bringToFront();
+    await page.getByText("Marks · 0", {exact:true}).waitFor();
+    await page.evaluate(() => {
+      const editor = testLeaf.view.editor;
+      editor.focus();
+      editor.setSelection({line:2,ch:0}, {line:2,ch:7});
+      app.commands.executeCommandById("agent-marks:add");
+    });
+    await input.fill("One-off question");
+    await press("Copy once");
+    const japanese = execFileSync("/usr/bin/pbpaste", {encoding:"utf8"});
+    assert.equal(japanese, notes[1] + " · L3:C1–L3:C8\n\n引用\n> 测试第二份文件\n\nコメント\nOne-off question");
     await page.getByText("Marks · 0", {exact:true}).waitFor();
     await page.evaluate(() => {
       const editor = testLeaf.view.editor;

@@ -6,6 +6,8 @@ Collect questions and editing requests while reading Markdown notes in Obsidian.
 
 [Add to Obsidian](https://community.obsidian.md/plugins/agent-marks) · [Try the complete sample essay](examples/The%20Last%20Hour%20at%20the%20Library.md)
 
+**For a one-off question**, select text, click **Mark**, then **Copy once**. The clipboard gets just this excerpt, its vault-relative path and position, and your optional comment. Leave the comment blank to ask your question after pasting. This action does not change the saved list or add anything to the next **Copy all**.
+
 ## Walkthrough
 
 The screenshots follow a fictional essay, *The Last Hour at the Library*. A library that used to close at six now stays open until nine on Thursdays. Two sentences in the draft deserve a closer look.

@@ -11,6 +11,7 @@ const messages = {
     review: "Review marks", copy: "Copy all marks", add: "Mark selection", status: "Marks",
     mark: "Mark", title: "Add mark", editTitle: "Edit comment", comment: "Comment", excerpt: "Excerpt",
     placeholder: "Ask a question or describe a change…", cancel: "Cancel", save: "Save", saveCopy: "Save and copy all",
+    copyOnce: "Copy once", onceHint: "Copy only this selection and optional comment without saving", copiedOnce: "Copied one selection without saving.",
     empty: "Select text in a note and choose Mark to add a comment.", edit: "Edit", remove: "Remove",
     clear: "Clear", confirm: "Confirm clear all", copyAll: "Copy all", saved: "Saved · Total marks",
     copied: "Copied to clipboard · Total marks", noMarks: "No marks to copy.", select: "Select text first.",
@@ -26,6 +27,7 @@ const messages = {
     review: "查看 AI 标记", copy: "复制全部标记", add: "标记选中文字", status: "AI 标记",
     mark: "标记", title: "添加标记", editTitle: "编辑批注", comment: "批注", excerpt: "原文",
     placeholder: "想问什么，或希望 AI 怎么改？", cancel: "取消", save: "保存", saveCopy: "保存并复制全部",
+    copyOnce: "临时复制", onceHint: "仅复制当前选文和可选批注，不保存到标记列表", copiedOnce: "已复制当前选文，未加入标记列表。",
     empty: "在笔记中选中文字，点击「标记」添加批注。", edit: "编辑", remove: "移除",
     clear: "清空", confirm: "确认清空全部", copyAll: "复制全部", saved: "已保存 · 标记总数",
     copied: "已复制到剪贴板 · 标记总数", noMarks: "还没有标记", select: "请先选中要标记的文字。",
@@ -41,6 +43,7 @@ const messages = {
     review: "檢視 AI 標記", copy: "複製全部標記", add: "標記選取的文字", status: "AI 標記",
     mark: "標記", title: "新增標記", editTitle: "編輯註解", comment: "註解", excerpt: "原文",
     placeholder: "想問什麼，或希望 AI 怎麼改？", cancel: "取消", save: "儲存", saveCopy: "儲存並複製全部",
+    copyOnce: "暫時複製", onceHint: "只複製目前選文和選填註解，不加入標記清單", copiedOnce: "已複製目前選文，未加入標記清單。",
     empty: "在筆記中選取文字，按「標記」新增註解。", edit: "編輯", remove: "移除",
     clear: "清空", confirm: "確認清空全部", copyAll: "複製全部", saved: "已儲存 · 標記總數",
     copied: "已複製到剪貼簿 · 標記總數", noMarks: "尚無標記", select: "請先選取文字。",
@@ -56,6 +59,7 @@ const messages = {
     review: "マーク一覧を開く", copy: "マークをすべてコピー", add: "選択範囲をマーク", status: "マーク",
     mark: "マーク", title: "マークを追加", editTitle: "コメントを編集", comment: "コメント", excerpt: "引用",
     placeholder: "質問や変更したい内容を入力…", cancel: "キャンセル", save: "保存", saveCopy: "保存してすべてコピー",
+    copyOnce: "今回だけコピー", onceHint: "選択範囲と任意のコメントだけを保存せずにコピー", copiedOnce: "選択範囲をコピーしました。マークには保存されていません。",
     empty: "ノートでテキストを選択し「マーク」を押してコメントを追加します。", edit: "編集", remove: "削除",
     clear: "すべて削除", confirm: "すべての削除を確定", copyAll: "すべてコピー", saved: "保存しました · 合計",
     copied: "コピーしました · 合計", noMarks: "マークがありません。", select: "テキストを選択してください。",
@@ -127,13 +131,23 @@ function location(mark, language) {
   return `${mark.path} · ${position(mark.from)}–${position(mark.to)}`;
 }
 
+function formatExcerpt(mark, language) {
+  const quote = mark.text.split("\n").map(line => "> " + line).join("\n");
+  return `${language.excerpt}\n${quote}`;
+}
+
 function formatMarks(marks, language) {
-  const { header, excerpt, comment } = language;
   const items = marks.map((mark, index) => {
-    const quote = mark.text.split("\n").map(line => "> " + line).join("\n");
-    return `### ${index + 1}. ${location(mark, language)}\n\n${excerpt}\n${quote}\n\n${comment}\n${mark.comment}`;
+    const heading = `### ${index + 1}. ${location(mark, language)}`;
+    return `${heading}\n\n${formatExcerpt(mark, language)}\n\n${language.comment}\n${mark.comment}`;
   });
-  return [header, ...items].join("\n\n");
+  return [language.header, ...items].join("\n\n");
+}
+
+function formatOnce(mark, comment, language) {
+  const parts = [location(mark, language), formatExcerpt(mark, language)];
+  if (comment) parts.push(`${language.comment}\n${comment}`);
+  return parts.join("\n\n");
 }
 
 function editorMark(editor, file) {
@@ -289,6 +303,13 @@ class Annotation extends Modal {
       else new Notice(`${ui.saved} ${plugin.marks.length}`);
     };
     button(actions, ui.cancel, () => this.close());
+    if (!this.refresh) {
+      const once = button(actions, ui.copyOnce, () => {
+        const text = formatOnce(mark, input.value.trim(), plugin.outputLanguage);
+        if (plugin.writeClipboard(text, ui.copiedOnce)) this.close();
+      });
+      once.title = ui.onceHint;
+    }
     button(actions, ui.save, () => submit(false));
     button(actions, ui.saveCopy, () => submit(true), "mod-cta");
     input.onkeydown = event => {
@@ -491,13 +512,24 @@ module.exports = class AgentMarks extends Plugin {
       .catch(() => new Notice(this.ui.saveFailed));
   }
 
+  get outputLanguage() {
+    return messages[this.settings.output] ?? this.ui;
+  }
+
   copy() {
     if (!this.marks.length) return new Notice(this.ui.noMarks);
+    const text = formatMarks(this.marks, this.outputLanguage);
+    this.writeClipboard(text, `${this.ui.copied} ${this.marks.length}`);
+  }
+
+  writeClipboard(text, successMessage) {
     try {
-      clipboard.writeText(formatMarks(this.marks, messages[this.settings.output] ?? this.ui));
-      new Notice(`${this.ui.copied} ${this.marks.length}`);
+      clipboard.writeText(text);
+      new Notice(successMessage);
+      return true;
     } catch {
       new Notice(this.ui.copyFailed);
+      return false;
     }
   }
 };
